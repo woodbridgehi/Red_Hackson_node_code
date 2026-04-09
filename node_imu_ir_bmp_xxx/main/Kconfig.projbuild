@@ -1,0 +1,211 @@
+menu "C3 Common Node Configuration"
+
+    choice C3_SENSOR_PROFILE
+        prompt "Sensor profile"
+        default C3_SENSOR_PROFILE_LED
+
+        config C3_SENSOR_PROFILE_ENV_AHT20
+            bool "AHT20 environment node"
+            help
+                Builds the AHT20 temperature and humidity sensor profile.
+
+        config C3_SENSOR_PROFILE_LED
+            bool "LED sensor node"
+            help
+                Builds the common sensor framework with the LED sample driver.
+
+        config C3_SENSOR_PROFILE_IMU_MPU6050
+            bool "MPU6050 IMU node"
+            help
+                Builds the MPU6050 acceleration and gyroscope sensor profile.
+
+        config C3_SENSOR_PROFILE_PIR
+            bool "PIR motion node"
+            help
+                Builds the PIR motion sensor profile.
+    endchoice
+
+    config C3_NODE_TYPE
+        string "Node type code"
+        default "env" if C3_SENSOR_PROFILE_ENV_AHT20
+        default "led" if C3_SENSOR_PROFILE_LED
+        default "imu" if C3_SENSOR_PROFILE_IMU_MPU6050
+        default "pir" if C3_SENSOR_PROFILE_PIR
+        default "node"
+        help
+            Logical node type identifier used for node_id generation.
+
+    config C3_FW_VERSION
+        string "Firmware version"
+        default "0.1.0"
+        help
+            Firmware version string reported by the common device info service.
+
+    config C3_STATUS_LED_GPIO
+        int "Status LED GPIO"
+        range 0 21
+        default 8
+        help
+            GPIO used for the onboard or external status LED.
+
+    config C3_STATUS_LED_ACTIVE_HIGH
+        bool "Status LED active high"
+        default y
+        help
+            Enable when the LED turns on with a high output level.
+
+    config C3_WS2812_ENABLE
+        bool "Enable common WS2812 ring"
+        default y
+        help
+            Enable the common onboard WS2812 LED ring service shared by all node profiles.
+
+    config C3_WS2812_GPIO
+        int "WS2812 data GPIO"
+        range 0 21
+        default 4
+        depends on C3_WS2812_ENABLE
+        help
+            GPIO connected to the common onboard WS2812 ring data input.
+
+    config C3_WS2812_LED_COUNT
+        int "WS2812 LED count"
+        range 1 512
+        default 8
+        depends on C3_WS2812_ENABLE
+        help
+            Number of LEDs in the common onboard WS2812 ring.
+
+    config C3_WS2812_BRIGHTNESS
+        int "WS2812 brightness scale"
+        range 0 255
+        default 64
+        depends on C3_WS2812_ENABLE
+        help
+            Global brightness scale applied by the WS2812 service before colors are sent.
+
+    config C3_WS2812_EFFECT_DEFAULT_SPEED_MS
+        int "WS2812 effect default speed (ms)"
+        range 10 1000
+        default 40
+        depends on C3_WS2812_ENABLE
+        help
+            Default WS2812 frame interval when no command override is provided.
+
+    config C3_WS2812_EFFECT_DEFAULT_BRIGHTNESS
+        int "WS2812 effect default brightness"
+        range 0 255
+        default 192
+        depends on C3_WS2812_ENABLE
+        help
+            Default per-effect brightness before the global WS2812 brightness scale is applied.
+
+    config C3_WS2812_EFFECT_DEFAULT_HUE
+        int "WS2812 effect default hue"
+        range 0 360
+        default 210
+        depends on C3_WS2812_ENABLE
+        help
+            Default primary hue for parameterized WS2812 effects when no hue override is provided.
+
+    config C3_WIFI_MAXIMUM_RETRY
+        int "Wi-Fi maximum retry count"
+        range 1 20
+        default 5
+        help
+            Number of Wi-Fi reconnect attempts before reporting failure.
+
+    config WIFI_SSID
+        string "Wi-Fi SSID"
+        default "ladygag"
+        help
+            Wi-Fi SSID used by the MQTT demo station interface.
+
+    config WIFI_PASSWORD
+        string "Wi-Fi Password"
+        default "19970401"
+        help
+            Wi-Fi password used by the MQTT demo station interface.
+
+    config MQTT_BROKER_URI
+        string "MQTT broker URI"
+        default "mqtt://broker.emqx.io"
+        help
+            Public broker URI used by the demo. Examples:
+            mqtt://broker.emqx.io
+            mqtt://test.mosquitto.org
+
+    config MQTT_ROOT_TOPIC
+        string "MQTT root topic"
+        default "aihub"
+        help
+            Root topic prefix used to generate MQTT topics like aihub/status/{node_id}/online.
+
+    config C3_HEARTBEAT_INTERVAL_SECONDS
+        int "Heartbeat interval (seconds)"
+        range 1 3600
+        default 5
+        help
+            Interval for publishing node heartbeat status to aihub/status/{node_id}/heartbeat.
+
+    config C3_SENSOR_REPORT_INTERVAL_SECONDS
+        int "Sensor report interval (seconds)"
+        range 1 3600
+        default 5
+        help
+            Interval for publishing sensor data to aihub/sensor/{node_id}/data.
+
+    config C3_RESOURCE_MONITOR_INTERVAL_SECONDS
+        int "Resource monitor interval (seconds)"
+        range 1 3600
+        default 5
+        help
+            Interval for refreshing cached resource data such as heap usage.
+
+    config C3_I2C_SDA_GPIO
+        int "I2C SDA GPIO"
+        range 0 21
+        default 3
+        help
+            Shared I2C SDA pin used by I2C-based sensor profiles.
+
+    config C3_I2C_SCL_GPIO
+        int "I2C SCL GPIO"
+        range 0 21
+        default 2
+        help
+            Shared I2C SCL pin used by I2C-based sensor profiles.
+
+    config C3_I2C_CLOCK_HZ
+        int "I2C clock (Hz)"
+        range 10000 400000
+        default 100000
+        help
+            Shared I2C bus clock used by I2C-based sensor profiles.
+
+    config C3_AHT20_ADDRESS
+        hex "AHT20 I2C address"
+        default 0x38
+        help
+            I2C address for the AHT20 environment sensor.
+
+    config C3_MPU6050_ADDRESS
+        hex "MPU6050 I2C address"
+        default 0x68
+        help
+            I2C address for the MPU6050 IMU sensor.
+
+    config C3_PIR_GPIO
+        int "PIR GPIO"
+        range 0 21
+        default 3
+        help
+            GPIO used by the PIR output signal.
+
+    config C3_PIR_ACTIVE_HIGH
+        bool "PIR active high"
+        default y
+        help
+            Enable when the PIR output level is high during motion detection.
+
+endmenu

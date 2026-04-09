@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "c3_device_info.c"
+        "c3_i2c_service.c"
+        "c3_led_service.c"
+        "c3_resource_monitor.c"
+        "c3_ws2812_apps.c"
+        "c3_ws2812_service.c"
+        "c3_wifi_service.c"
+    INCLUDE_DIRS "include"
+    REQUIRES
+        espressif__led_strip
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_event
+        esp_netif
+        esp_system
+        esp_timer
+        esp_wifi
+        freertos
+        heap
+        nvs_flash
+)
