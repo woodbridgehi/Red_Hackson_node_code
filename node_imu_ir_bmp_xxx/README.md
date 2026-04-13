@@ -37,6 +37,37 @@ Below is short explanation of remaining files in the project folder.
 
 For more information on structure and contents of ESP-IDF projects, please refer to Section [Build System](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/build-system.html) of the ESP-IDF Programming Guide.
 
+## Agent Framework Layer
+
+This workspace now includes a Python-side agent framework adapter in `hardware_agent_framework.py` for pi-mono style orchestration without changing the firmware protocol.
+
+The adapter adds:
+
+- a hardware world model centered on `Node`, `Capability`, `State`, and `Action`
+- semantic agent tools such as `list_nodes`, `get_node_capabilities`, `set_led_state`, and `set_ws2812_effect`
+- an action guard that blocks invalid parameters, unsupported capabilities, and offline-node control
+- command lifecycle tracking with `planned`, `dispatched`, `completed`, `timed_out`, and `failed`
+- short-term context memory for aliases, recent-node references, and group metadata
+
+The framework is designed to sit on top of the existing MQTT helper in `mqtt_bridge_client.py`, so agent code can stay hardware-semantic and avoid constructing raw topics.
+
+Minimal example:
+
+```python
+from hardware_agent_framework import HardwareAgentTools, HardwareSystemModel
+from mqtt_bridge_client import C3MqttClient
+
+system = HardwareSystemModel()
+system.register_node("led_21e6c8", node_type="led", aliases=["living-room-light"], groups=["demo"])
+
+with C3MqttClient(node_id="led_21e6c8") as client:
+    tools = HardwareAgentTools(system_model=system, publisher=client)
+    tools.request_node_info("living-room-light")
+    tools.set_ws2812_effect("living-room-light", "rainbow", brightness=120)
+```
+
+Use `HardwareAgentTools.tool_schemas()` when you need JSON-serializable tool metadata for an MCP-style agent runtime.
+
 ## Troubleshooting
 
 * Program upload failure
